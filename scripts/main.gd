@@ -554,7 +554,7 @@ func _on_load_file_selected(path: String) -> void:
 			# Свойства
 			var props = el_data["properties"]
 			if type in ["button", "label"]:
-				new_element.text = props["text"]
+				new_element.text = props.get("text", "")
 				new_element.add_theme_font_size_override("font_size", props.get("font_size", 16))
 				new_element.add_theme_color_override("font_color", Color.html(props.get("font_color_hex", "#ffffff")))
 			elif type == "color_rect":
