@@ -453,7 +453,6 @@ func _on_file_selected(path: String) -> void:
 	if not path.ends_with(".json"):
 		path += ".json"
 		
-	# 1. Базовую структура JSON
 	var export_data = {
 		"format_version": "1.0",
 		"engine_target": "Universal",
@@ -464,7 +463,6 @@ func _on_file_selected(path: String) -> void:
 		"elements": []
 	}
 	
-	# 2. Проходим по всем элементам на холсте и собираем их данные
 	for el in elements:
 		if is_instance_valid(el):
 			var el_data = elements[el]
@@ -493,10 +491,10 @@ func _on_file_selected(path: String) -> void:
 				
 			export_data["elements"].append(json_element)
 			
-	# 3. Превращаем словарь в строку JSON с отступами
+	# Словарь в строку JSON с отступами
 	var json_string = JSON.stringify(export_data, "\t", false)
 	
-	# 4. Записываем в файл
+	# Запись в файл
 	var file = FileAccess.open(path, FileAccess.WRITE)
 	if file:
 		file.store_string(json_string)
@@ -520,7 +518,6 @@ func _on_load_file_selected(path: String) -> void:
 	var json_string = file.get_as_text()
 	file.close()
 	
-	# Парсим JSON
 	var json = JSON.new()
 	var error = json.parse(json_string)
 	if error != OK:
@@ -529,10 +526,8 @@ func _on_load_file_selected(path: String) -> void:
 		
 	var data = json.data
 	
-	# 1. Очищаем текущий проект перед загрузкой нового
 	_on_clear_button_button_up()
 	
-	# 2. Восстанавливаем элементы
 	if data.has("elements"):
 		for el_data in data["elements"]:
 			var type = el_data["type"]
@@ -548,7 +543,6 @@ func _on_load_file_selected(path: String) -> void:
 			else:
 				continue
 				
-			# Восстанавливаем скрипт и сигналы
 			new_element.set_script(load("res://scripts/DraggableElement.gd"))
 			new_element.element_clicked.connect(_on_element_selected)
 			new_element.element_dragged.connect(_on_element_dragged)
@@ -560,7 +554,7 @@ func _on_load_file_selected(path: String) -> void:
 			# Свойства
 			var props = el_data["properties"]
 			if type in ["button", "label"]:
-				new_element.text = props.get("text", "")
+				new_element.text = props["text"]
 				new_element.add_theme_font_size_override("font_size", props.get("font_size", 16))
 				new_element.add_theme_color_override("font_color", Color.html(props.get("font_color_hex", "#ffffff")))
 			elif type == "color_rect":
@@ -570,7 +564,7 @@ func _on_load_file_selected(path: String) -> void:
 			var t = el_data["transform"]
 			new_element.size = Vector2(t["width"], t["height"])
 			
-			# Якоря (Восстанавливаем их визуально)
+			# Якоря
 			var anchor_idx = el_data["anchor_preset"]
 			if anchor_idx == 0: # Top-Left
 				new_element.anchor_left = 0.0
@@ -593,7 +587,6 @@ func _on_load_file_selected(path: String) -> void:
 			new_element.position = Vector2(t["x"], t["y"])
 			new_element.rotation = t["rotation"]
 			
-			# Заносим в словарь (чтобы инспектор работал)
 			var dict_data : Dictionary = {
 				"type": type,
 				"name": el_data["id"],
@@ -611,7 +604,6 @@ func _on_load_file_selected(path: String) -> void:
 				
 			elements[new_element] = dict_data
 			
-	# 3. Обновляем иерархию и сбрасываем выделение
 	_update_hierarchy()
 	selected_element = null
 	_show_success_dialog("Загрузка", "Проект успешно загружен.")
