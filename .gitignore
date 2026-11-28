@@ -8,3 +8,10 @@ Thumbs.db
 
 # Папка с готовыми сборками
 /builds/
+
+# Служебные файлы Godot
+*.import
+export_presets.cfg
+
+# Пользовательские файлы
+/exports/
