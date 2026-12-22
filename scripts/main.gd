@@ -56,7 +56,7 @@ var selected_element : Control = null:
 			return
 			
 		if is_instance_valid(selected_element):
-			print(1)
+			#print(1)
 			selected_element.z_index = 0
 		selected_element = value
 		if selected_element:
@@ -106,6 +106,8 @@ func _ready() -> void:
 	hierarchy.set_drag_forwarding(_get_drag_data_fw, _can_drop_data_fw, _drop_data_fw)
 	
 	canvas_viewport_cont.clear_selection.connect(_on_clear_selection)
+	
+	#_run_performance_test()
 
 
 func _on_add_element(type : String) -> void:
@@ -231,7 +233,7 @@ func _on_clear_selection() -> void:
 
 func _on_element_selected(element : Control) -> void:
 	selected_element = element
-	print(elements[selected_element])
+	#print(elements[selected_element])
 	
 	for item in hierarchy.get_root().get_children():
 		if item.get_metadata(0) == element:
@@ -252,7 +254,7 @@ func _update_inspector() -> void:
 	var current_element : Control
 	if not selected_element or not elements.has(selected_element):
 		return
-	print(elements[selected_element])
+	#print(elements[selected_element])
 	
 	prop_name_hboxcont.show()
 	prop_anchor_hboxcont.show()
@@ -617,3 +619,15 @@ func _show_success_dialog(title : String, message: String) -> void:
 	dialog.popup_centered()
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
+
+
+func _run_performance_test() -> void:
+	for i in range(100):
+		_on_add_element("button")
+	
+	var start_time := Time.get_ticks_usec()
+	_on_add_element("button")
+	var end_time := Time.get_ticks_usec()
+	
+	var elapsed_ms := (end_time - start_time) / 1000.0
+	print("Время отклика при 100+ элементах: %.2f мс" % elapsed_ms)
